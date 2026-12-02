@@ -14,7 +14,7 @@ public class Main {
         camp.addTransaction(new Expense("E001", "Food", 600, "Catering", "10/12/2026"));
         camp.addTransaction(new Expense("E001", "Decoration", 200, "Banners", "11/12/2026"));
 
-        System.out.println("Event: " + camp.getName());
+        System.out.println("Event: " + camp.getEventName());
         System.out.println("Allocated budget : RM" + String.format("%.2f", camp.getAllocatedBudget()));
         System.out.println("Total income     : RM" + String.format("%.2f", camp.getTotalIncome()));
         System.out.println("Available funds  : RM" + String.format("%.2f", camp.getTotalAvailableFunds()));

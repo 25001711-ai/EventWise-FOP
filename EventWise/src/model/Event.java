@@ -4,18 +4,18 @@ package model;
 public class Event {
    
     private String eventId;
-    private String name; //tukar
+    private String eventName; //tukar
     private double allocatedBudget;
     private String eventDate;
     
     private Transaction[] transactions;
     private int transactionCount;
     
-    public Event(String eventId, String name,
+    public Event(String eventId, String eventName,
             double allocatedBudget, String eventDate) {
         
         this.eventId = eventId;
-        this.name = name;
+        this.eventName = eventName;
         this.allocatedBudget= allocatedBudget;
         this.eventDate = eventDate;
         this.transactions = new Transaction[10];
@@ -23,7 +23,7 @@ public class Event {
     }
     
     public String getEventId() {return eventId;}
-    public String getName() {return name;}
+    public String getEventName() {return eventName;}
     public double getAllocatedBudget() {return allocatedBudget;}
     public String getEventDate() {return eventDate;}
     public int getTransactionCount() {return transactionCount;}
@@ -83,7 +83,7 @@ public class Event {
     }
     
     public String toFileString() {
-        return "EVT," + eventId + "," + name + ","
+        return "EVT," + eventId + "," + eventName + ","
                 + allocatedBudget + "," + eventDate;
     }
 }
