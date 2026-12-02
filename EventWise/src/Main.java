@@ -1,3 +1,9 @@
+
+import model.Transaction;
+import model.Income;
+import model.Expense;
+import model.Event;
+
 /** Temporary test main. Later: load data, launch the GUI, save on exit. */
 public class Main {
     public static void main(String[] args) {

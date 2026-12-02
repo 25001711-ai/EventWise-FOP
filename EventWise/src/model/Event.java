@@ -1,8 +1,10 @@
+package model;
+
 
 public class Event {
    
     private String eventId;
-    private String name;
+    private String name; //tukar
     private double allocatedBudget;
     private String eventDate;
     
