@@ -1,0 +1,14 @@
+
+public class Income extends Transaction {
+    
+    public Income(String eventId, String category,
+            double amount, String description, String date) {
+        super(eventId, category, amount, description, date);
+    }
+    
+    @Override
+    public String getType() {return "INC";}
+    
+    @Override
+    public double getSignedAmount() {return amount;}
+}
