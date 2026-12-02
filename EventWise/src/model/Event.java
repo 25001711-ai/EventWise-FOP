@@ -83,7 +83,7 @@ public class Event {
     }
     
     public String toFileString() {
-        return "EVT," + eventId + "," + eventName + ","
+        return "EVENT," + eventId + "," + eventName + ","
                 + allocatedBudget + "," + eventDate;
     }
 }

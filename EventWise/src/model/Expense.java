@@ -9,7 +9,7 @@ public class Expense extends Transaction{
     }
     
     @Override
-    public String getType() {return "EXP";}
+    public String getType() {return "EXPENSE";}
     
     @Override
     public double getSignedAmount() {return -amount;}

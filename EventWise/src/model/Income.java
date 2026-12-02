@@ -9,7 +9,7 @@ public class Income extends Transaction {
     }
     
     @Override
-    public String getType() {return "INC";}
+    public String getType() {return "INCOME";}
     
     @Override
     public double getSignedAmount() {return amount;}
