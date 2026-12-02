@@ -55,7 +55,7 @@ public class Event {
     public double getTotalIncome() {
         double total = 0;
         for (int i = 0; i< transactionCount; i++) {
-            if (transactions[i].getType().equals("INC")) {
+            if (transactions[i].getType().equals("INCOME")) {
                 total += transactions[i].getAmount();
             }
         }
@@ -65,7 +65,7 @@ public class Event {
     public double getTotalExpenses() {
         double total = 0;
         for (int i = 0; i < transactionCount; i++) {
-            if (transactions[i].getType().equals("EXP")) {
+            if (transactions[i].getType().equals("EXPENSE")) {
                 total += transactions[i].getAmount();
             }
         }
