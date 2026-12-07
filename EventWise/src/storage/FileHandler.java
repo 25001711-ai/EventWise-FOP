@@ -1,4 +1,3 @@
-
 package storage;
 
 import java.io.BufferedReader;
@@ -20,10 +19,6 @@ public class FileHandler {
         this.filePath = filePath;
     }
 
-    public FileHandler() {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
-    }
-
     public void saveEvents(Event[] events, int eventCount) throws IOException {
         try (PrintWriter writer = new PrintWriter(new FileWriter(filePath))) {
             for (int e = 0; e < eventCount; e++) {
@@ -42,6 +37,11 @@ public class FileHandler {
         }
     }
 
+    // FIXED: the old version reassigned the local 'events' variable when the
+    // array was full, which did NOT affect the caller's array (data was lost).
+    // Since Java cannot hand back a bigger array through a parameter, we now
+    // fail loudly instead of failing silently. Pass an array big enough
+    // (the test Main passes Event[100]).
     public int loadEvents(Event[] events, int currentCount) throws IOException {
         File file = new File(filePath);
         if (!file.exists()) {
@@ -62,7 +62,8 @@ public class FileHandler {
 
                 if ("EVENT".equals(recordType) && parts.length >= 5) {
                     if (count >= events.length) {
-                        events = growEventArray(events);
+                        throw new IOException("Event array is full (capacity "
+                                + events.length + "). Cannot load more events.");
                     }
                     String eventId = parts[1].trim();
                     String eventName = parts[2].trim();
@@ -72,7 +73,8 @@ public class FileHandler {
                     events[count] = new Event(eventId, eventName, allocatedBudget, eventDate);
                     count++;
 
-                } else if (("INCOME".equals(recordType) || "EXPENSE".equals(recordType)) && parts.length >= 6) {
+                } else if (("INCOME".equals(recordType) || "EXPENSE".equals(recordType))
+                        && parts.length >= 6) {
                     String eventId = parts[1].trim();
                     String category = parts[2].trim();
                     double amount = Double.parseDouble(parts[3].trim());
@@ -101,13 +103,5 @@ public class FileHandler {
             }
         }
         return null;
-    }
-
-    private Event[] growEventArray(Event[] oldArray) {
-        Event[] bigger = new Event[oldArray.length * 2];
-        for (int i = 0; i < oldArray.length; i++) {
-            bigger[i] = oldArray[i];
-        }
-        return bigger;
     }
 }
