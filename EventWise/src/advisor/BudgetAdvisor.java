@@ -36,7 +36,7 @@ public class BudgetAdvisor {
         Transaction largestExpense = null;
         for (int i = 0; i < event.getTransactionCount(); i++) {
             Transaction t = event.getTransaction(i);
-            if (t != null && "EXPENSE".equals(t.getType())) {
+            if (t != null && "EXP".equals(t.getType())) {
                 if (largestExpense == null || t.getAmount() > largestExpense.getAmount()) {
                     largestExpense = t;
                 }
