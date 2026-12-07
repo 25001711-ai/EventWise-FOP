@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package arrays;
 
 import java.time.LocalDate;
@@ -10,7 +6,7 @@ import java.time.format.DateTimeParseException;
 import model.Event;
 
 public class EventManager {
-    
+
     private Event[] events;
     private int eventCount;
     private int nextEventNumber;
@@ -43,11 +39,8 @@ public class EventManager {
 
         // Check event date
         try {
-            DateTimeFormatter formatter =
-                    DateTimeFormatter.ofPattern("dd/MM/uuuu");
-
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/uuuu");
             LocalDate.parse(eventDate, formatter);
-
         } catch (DateTimeParseException | NullPointerException e) {
             throw new InvalidInputException("Invalid date. Use dd/MM/yyyy.");
         }
@@ -56,7 +49,6 @@ public class EventManager {
         for (int i = 0; i < eventCount; i++) {
             if (events[i].getEventName().equalsIgnoreCase(name.trim())
                     && events[i].getEventDate().equals(eventDate)) {
-
                 throw new DuplicateEventException("This event already exists.");
             }
         }
@@ -74,26 +66,44 @@ public class EventManager {
 
         // Store the event
         events[eventCount] = newEvent;
-
-        // Increase event counter
         eventCount++;
+    }
+
+    // ---------- NEW: for FileHandler when reloading saved events ----------
+    // Adds an already-built Event (loaded from file) WITHOUT duplicate checks
+    // or ID generation, and keeps nextEventNumber ahead of loaded IDs (E001...)
+    public void addExistingEvent(Event existing) {
+        if (eventCount == events.length) {
+            resizeEvents();
+        }
+        events[eventCount] = existing;
+        eventCount++;
+
+        // If we loaded E003, the next new event must be E004, not E001
+        String id = existing.getEventId();
+        if (id != null && id.length() > 1) {
+            try {
+                int number = Integer.parseInt(id.substring(1));
+                if (number >= nextEventNumber) {
+                    nextEventNumber = number + 1;
+                }
+            } catch (NumberFormatException e) {
+                // ID not in E-number format; ignore
+            }
+        }
     }
 
     // Resize event array
     private void resizeEvents() {
-
         Event[] bigger = new Event[events.length * 2];
-
         for (int i = 0; i < eventCount; i++) {
             bigger[i] = events[i];
         }
-
         events = bigger;
     }
 
     // Delete event
-    public void deleteEvent(String eventId)
-            throws EventNotFoundException {
+    public void deleteEvent(String eventId) throws EventNotFoundException {
 
         int index = -1;
 
@@ -118,31 +128,22 @@ public class EventManager {
     }
 
     // Find event
-    public Event findEvent(String eventId)
-            throws EventNotFoundException {
+    public Event findEvent(String eventId) throws EventNotFoundException {
 
         for (int i = 0; i < eventCount; i++) {
-
             if (events[i].getEventId().equals(eventId)) {
                 return events[i];
             }
         }
-
         throw new EventNotFoundException("Event ID does not exist.");
     }
 
     // Get all events
     public Event[] getAllEvents() {
-
         Event[] result = new Event[eventCount];
-
         for (int i = 0; i < eventCount; i++) {
             result[i] = events[i];
         }
-
         return result;
     }
 }
-
-
-   
