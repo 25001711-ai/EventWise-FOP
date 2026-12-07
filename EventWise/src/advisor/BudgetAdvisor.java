@@ -1,4 +1,3 @@
-
 package advisor;
 
 import model.Event;
@@ -33,19 +32,23 @@ public class BudgetAdvisor {
             report = report + "Advice: Your spending is currently well-paced within your available funds.\n";
         }
 
+        // POLYMORPHISM: no getType() check needed here. Income and Expense return
+        // DIFFERENT values from the SAME getSignedAmount() call, and the sign
+        // tells us which is which (positive = income, negative = expense).
         Transaction largestExpense = null;
         for (int i = 0; i < event.getTransactionCount(); i++) {
             Transaction t = event.getTransaction(i);
-            if (t != null && "EXP".equals(t.getType())) {
-                if (largestExpense == null || t.getAmount() > largestExpense.getAmount()) {
-                    largestExpense = t;
+            if (t != null && t.getSignedAmount() < 0) {   // negative -> it is an Expense
+                if (largestExpense == null
+                        || t.getSignedAmount() < largestExpense.getSignedAmount()) {
+                    largestExpense = t;    // more negative = bigger expense
                 }
             }
         }
 
         if (largestExpense != null) {
             report = report + "Largest Expense  : " + largestExpense.getDescription()
-                    + " (" + String.format("%.2f", largestExpense.getAmount()) + ")\n";
+                    + " (RM" + String.format("%.2f", -largestExpense.getSignedAmount()) + ")\n";
         }
 
         return report;

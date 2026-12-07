@@ -32,6 +32,11 @@ public class EventManager {
             throw new InvalidInputException("Event name cannot be empty.");
         }
 
+        // Commas would corrupt the save file (CSV format)
+        if (name.contains(",")) {
+            throw new InvalidInputException("Event name cannot contain commas.");
+        }
+
         // Check budget
         if (budget <= 0 || Double.isNaN(budget) || Double.isInfinite(budget)) {
             throw new InvalidAmountException("Budget must be greater than zero.");
@@ -69,13 +74,13 @@ public class EventManager {
         eventCount++;
     }
 
-    // ---------- NEW: for FileHandler when reloading saved events ----------
+    // For FileHandler when reloading saved events.
     // Adds an already-built Event (loaded from file) WITHOUT duplicate checks
     // or ID generation, and keeps nextEventNumber ahead of loaded IDs (E001...)
-    public void addExistingEvent(Event existing) {
+    public void addExistingEvent(Event existing) throws InvalidInputException {
         if (existing == null) {
-        throw new IllegalArgumentException("Event cannot be null.");
-    }
+            throw new InvalidInputException("Event cannot be null.");
+        }
 
         if (eventCount == events.length) {
             resizeEvents();

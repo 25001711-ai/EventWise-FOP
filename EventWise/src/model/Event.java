@@ -55,37 +55,45 @@ public class Event {
         transactions = bigger;
     }
 
-
     // Records an income (sponsorship / ticket sales / other)
     public void addIncome(String category, double amount, String description, String date)
             throws InvalidInputException, InvalidAmountException {
-        validateTransaction(category, amount);
+        validateTransaction(category, amount, description);
         addTransaction(new Income(eventId, category, amount, description, date));
     }
 
-    // Records an expense (food / decoration / etc)
+    // Records an expense (food / decoration / etc).
+    // Overspending is ALLOWED here on purpose: the Budget Advisor's job is to
+    // warn about it afterwards (Feature 5 in the project outline).
     public void addExpense(String category, double amount, String description, String date)
             throws InvalidInputException, InvalidAmountException {
-        validateTransaction(category, amount);
+        validateTransaction(category, amount, description);
         addTransaction(new Expense(eventId, category, amount, description, date));
     }
 
-    // Shared validation, throws custom exceptions
-    private void validateTransaction(String category, double amount)
+    // Shared validation, throws custom exceptions.
+    // Commas are rejected because they would corrupt the save file (CSV format).
+    private void validateTransaction(String category, double amount, String description)
             throws InvalidInputException, InvalidAmountException {
         if (category == null || category.trim().isEmpty()) {
             throw new InvalidInputException("Category cannot be empty.");
+        }
+        if (category.contains(",")) {
+            throw new InvalidInputException("Category cannot contain commas.");
+        }
+        if (description != null && description.contains(",")) {
+            throw new InvalidInputException("Description cannot contain commas (it breaks the data file).");
         }
         if (amount <= 0 || Double.isNaN(amount) || Double.isInfinite(amount)) {
             throw new InvalidAmountException("Amount must be greater than zero.");
         }
     }
 
-    // Budget calculations 
+    // Budget calculations (polymorphism: getType() decides which total it counts towards)
     public double getTotalIncome() {
         double total = 0;
         for (int i = 0; i < transactionCount; i++) {
-            if (transactions[i].getType().equals("INC")) {
+            if (transactions[i].getType().equals("INCOME")) {
                 total += transactions[i].getAmount();
             }
         }
@@ -95,7 +103,7 @@ public class Event {
     public double getTotalExpenses() {
         double total = 0;
         for (int i = 0; i < transactionCount; i++) {
-            if (transactions[i].getType().equals("EXP")) {
+            if (transactions[i].getType().equals("EXPENSE")) {
                 total += transactions[i].getAmount();
             }
         }
@@ -108,6 +116,14 @@ public class Event {
 
     public double getRemainingBalance() {
         return getTotalAvailableFunds() - getTotalExpenses();
+    }
+
+    public String getTransactionList() {
+        String list = "";
+        for (int i = 0; i < transactionCount; i++) {
+            list = list + transactions[i] + "\n";   // calls overridden toString()
+        }
+        return list;
     }
 
     public String toFileString() {
