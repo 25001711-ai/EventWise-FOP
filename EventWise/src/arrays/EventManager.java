@@ -73,6 +73,10 @@ public class EventManager {
     // Adds an already-built Event (loaded from file) WITHOUT duplicate checks
     // or ID generation, and keeps nextEventNumber ahead of loaded IDs (E001...)
     public void addExistingEvent(Event existing) {
+        if (existing == null) {
+        throw new IllegalArgumentException("Event cannot be null.");
+    }
+
         if (eventCount == events.length) {
             resizeEvents();
         }
